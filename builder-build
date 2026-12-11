@@ -63,6 +63,7 @@ trigger-bare-static-builder-build() {
   fi
 
   fn-plugin-property-write scheduler "$APP" selected null
+  fn-plugin-property-write "common" "$APP" "deployed" "true"
 
   # Dokku's release phase verifies dokku/<app>:latest exists via
   # `docker image inspect` and hard-fails if missing. Stamp a trivial
