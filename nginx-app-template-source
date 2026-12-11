@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+source "$PLUGIN_CORE_AVAILABLE_PATH/common/property-functions"
+set -eo pipefail
+[[ $DOKKU_TRACE ]] && set -x
+
+trigger-bare-static-nginx-app-template-source() {
+  declare desc="supplies the static-serving nginx template for bare-static apps"
+  declare trigger="nginx-app-template-source"
+  declare APP="$1" TEMPLATE_TYPE="$2"
+
+  # nginx-vhosts only reads the per-app nginx.conf.sigil when the app has web
+  # listeners (IP.web.* files from a container deploy). bare-static apps have
+  # no container, so that lookup is skipped. This trigger is consulted before
+  # the listener check, so it applies regardless.
+  if [[ "$TEMPLATE_TYPE" != "app-config" ]]; then
+    return
+  fi
+
+  if [[ "$(fn-plugin-property-get-default "bare-static" "$APP" "enabled" "")" != "true" ]]; then
+    return
+  fi
+
+  echo "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/templates/nginx.conf.sigil"
+}
+
+trigger-bare-static-nginx-app-template-source "$@"
